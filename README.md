@@ -4,23 +4,26 @@ A full-stack web app where users browse car dealerships, filter them by state, r
 
 Built as the capstone of the **IBM Full Stack Software Developer** Professional Certificate. It started from the course template, and I implemented and deployed the services myself.
 
-```mermaid
-flowchart LR
-  U((Users)) --> W
-  subgraph K[Kubernetes]
-    W["Django app<br/>get_cars · get_dealers · get_dealers/:state<br/>dealer/:id · reviews/dealer/:id · add_review"]
-    W --> Q[("SQLite<br/>User · CarMake · CarModel")]
-  end
-  subgraph D[Docker]
-    E["Express API<br/>GET /fetchDealers · /fetchDealer/:id<br/>GET /fetchReviews · /fetchReviews/dealer/:id<br/>POST /insertReview"]
-    E --> M[("MongoDB<br/>Dealerships · Reviews")]
-  end
-  subgraph C[IBM Code Engine]
-    S["Flask sentiment analyzer<br/>GET /analyze/:text"]
-  end
-  W -- proxy --> E
-  W --> S
+```text
+                       Kubernetes                          Docker
+                ┌────────────────────────┐        ┌────────────────────────┐
+  Users ──────▶ │  Django app (proxy)    │ ─────▶ │  Express API           │
+                │  + React pages         │        │          │             │
+                │          │             │        │          ▼             │
+                │          ▼             │        │  MongoDB               │
+                │  SQLite                │        │  Dealerships, Reviews  │
+                │  User, CarMake,        │        └────────────────────────┘
+                │  CarModel              │
+                └───────────┬────────────┘
+                            │                     IBM Code Engine
+                            └───────────────────▶ Flask sentiment analyzer
 ```
+
+| Service | Endpoints |
+|---|---|
+| Django | `get_cars/` · `get_dealers/` · `get_dealers/:state` · `dealer/:id` · `reviews/dealer/:id` · `add_review/` |
+| Express | `GET /fetchDealers` · `GET /fetchDealer/:id` · `GET /fetchReviews` · `GET /fetchReviews/dealer/:id` · `POST /insertReview` |
+| Flask | `GET /analyze/:text` |
 
 ## Features
 
@@ -80,7 +83,3 @@ Open http://localhost:8000.
 ## Deployment
 
 During the course the Django app ran on Kubernetes (image from `server/Dockerfile`, manifest `server/deployment.yaml`). The Express API and MongoDB ran in Docker, and the sentiment analyzer ran serverless on IBM Code Engine, all in an IBM Cloud lab environment. The lab environment no longer exists.
-
-## Note
-
-Based on the IBM Developer Skills Network template (Apache 2.0, see LICENSE). Modified and extended by ak-prg.
